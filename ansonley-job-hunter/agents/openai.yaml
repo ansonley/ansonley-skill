@@ -1,4 +1,0 @@
-interface:
-  display_name: "Ansonley Job Hunter"
-  short_description: "Set up, refine, simulate, and run BOSS job searches"
-  default_prompt: "Use $ansonley-job-hunter to set up my search strategy, review greeting messages, and simulate matching jobs."

@@ -25,6 +25,7 @@ CHECKS = (
     "navigation",
     "semanticInspection",
     "input",
+    "trustedTextInput",
     "pointerInput",
     "dialogHandling",
     "userHandoff",

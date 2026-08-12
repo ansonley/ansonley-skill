@@ -1,6 +1,6 @@
 ---
 name: ansonley-job-hunter
-description: Configure, refine, simulate, and run a privacy-conscious BOSS Zhipin job-search workflow. Use when a user wants first-run setup from an empty workspace, Ego Lite browser preparation, job-search preferences, BOSS greeting-message setup, optional supplemental messages, optional Feishu Base reporting, user-triggered correction of inaccurate matches, a no-contact simulation with complete JDs, or an authorized live search-and-greet run.
+description: Configure, refine, simulate, and run a privacy-conscious BOSS Zhipin job-search workflow. Use when a user wants guided first-run setup with visible progress and grouped questions, Ego Lite browser preparation, job-search preferences, BOSS greeting-message setup, optional supplemental messages, optional Feishu Base reporting, user-triggered correction of inaccurate matches, a no-contact simulation with complete JDs, or an authorized live search-and-greet run.
 ---
 
 # Ansonley Job Hunter
@@ -37,7 +37,18 @@ When the workspace is absent, run:
 python3 <skill-root>/scripts/init_workspace.py
 ```
 
-Pass `--root <path>` only when overriding the default. Do not overwrite existing configuration. Validate before simulation or live execution:
+Pass `--root <path>` only when overriding the default. Do not overwrite existing configuration.
+
+After initialization, display and persist first-run progress with:
+
+```bash
+python3 <skill-root>/scripts/onboarding_progress.py \
+  --config <workspace>/config/config.json
+```
+
+Follow [onboarding.md](references/onboarding.md) for task states, grouped question rounds, native structured-question UI, and the portable numbered fallback. Do not return to one-question-per-turn onboarding after a resume has been supplied.
+
+Validate before simulation or live execution:
 
 ```bash
 python3 <skill-root>/scripts/validate_config.py \
@@ -52,7 +63,7 @@ python3 <skill-root>/scripts/validate_config.py \
 - Never collect or save a BOSS password. Hand control to the user for login, SMS, QR code, CAPTCHA, or unexpected account verification; resume only after the user confirms completion.
 - Treat BOSS page structure as runtime evidence. Observe the current page before using selectors or coordinates from an earlier run.
 - Before a live run, show the intended strategy version, search scope, per-run limit, optional supplemental-message behavior, and reporting destination. Proceed only after the user authorizes that live run.
-- Keep the BOSS automatic greeting and optional supplemental message as separate states. When a supplement is required, use the first new conversation as a full-path canary and report a position as `complete` only after the message is visible in the intended conversation; a verified greeting with an unverified supplement is `partial` and enters the manual-repair queue. When no supplement is configured, stop at verified greeting evidence and do not enter the message page.
+- Keep the BOSS automatic greeting and optional supplemental message as separate states. When a supplement is required, use the first new conversation as a full-path canary. Treat DOM text assignment, synthetic `InputEvent`, CDP text insertion, or button attributes as insufficient send evidence. Report a position as `complete` only when the intended conversation identity matches, the editor clears after the send action, and the exact new outbound message appears in that conversation. A verified greeting with an unverified supplement is `partial` and enters the manual-repair queue. When no supplement is configured, stop at verified greeting evidence and do not enter the message page.
 - Evaluate the batch guard after every position and before opening the next one. A changed key control, missing conversation identity, login/risk challenge, or data mismatch stops immediately; threshold-triggered systemic failures also stop. Persist the exact resume point and never auto-resume.
 - Stop after establishing the initial conversation and recording/scanning results. Do not conduct recruiter follow-up, negotiate, or send a resume unless the user separately requests it.
 - Keep local records even when the user wants chat-only reporting; deduplication and strategy iteration require durable local state.
@@ -64,6 +75,7 @@ python3 <skill-root>/scripts/validate_config.py \
 
 Complete first-run setup only when:
 
+- the persistent onboarding TodoList is `ready`, all five tasks are complete, and the question round count has not exceeded three;
 - the workspace exists and the onboarding validator passes;
 - a browser backend is `ready`, or `offline-simulation` is explicitly selected;
 - the candidate profile and initial search strategy have been reviewed by the user;

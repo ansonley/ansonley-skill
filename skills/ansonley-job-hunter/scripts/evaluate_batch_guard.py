@@ -28,6 +28,12 @@ FAILURE_CLASSES = {
 }
 IMMEDIATE_STOP_CLASSES = {"critical_structure", "platform_risk", "data_mismatch"}
 ANOMALY_STATUSES = {"partial", "failed", "needs_review"}
+SUPPLEMENT_EVIDENCE_FIELDS = (
+    "trustedTextInputUsed",
+    "conversationIdentityVerified",
+    "editorClearedAfterSend",
+    "outboundMessageVerified",
+)
 
 
 def load_json(path: Path) -> Any:
@@ -103,6 +109,9 @@ def validate_event(
     repair = event.get("needsManualRepair")
     is_canary = event.get("isSupplementFlowCanary")
     message_page_entered = event.get("messagePageEntered")
+    supplement_evidence = {
+        field: event.get(field) for field in SUPPLEMENT_EVIDENCE_FIELDS
+    }
 
     if greeting not in GREETING_STATUSES:
         errors.append(f"events[{index}].greetingStatus is unsupported")
@@ -118,6 +127,9 @@ def validate_event(
         errors.append(f"events[{index}].isSupplementFlowCanary must be boolean")
     if not isinstance(message_page_entered, bool):
         errors.append(f"events[{index}].messagePageEntered must be boolean")
+    for field, value in supplement_evidence.items():
+        if not isinstance(value, bool):
+            errors.append(f"events[{index}].{field} must be boolean")
     if failure_class in FAILURE_CLASSES - {"none"} and not str(failure_type).strip():
         errors.append(f"events[{index}].failureType is required for a failure")
     if failure_class == "none" and str(failure_type).strip():
@@ -169,6 +181,32 @@ def validate_event(
         errors.append(f"events[{index}] must not open an existing conversation")
     if supplement_required and communication == "complete" and message_page_entered is not True:
         errors.append(f"events[{index}] needs message-page evidence for a complete supplement")
+    if supplement_required and communication == "complete":
+        missing_evidence = [
+            field for field, value in supplement_evidence.items() if value is not True
+        ]
+        if missing_evidence:
+            errors.append(
+                f"events[{index}] cannot complete a supplement without: "
+                + ", ".join(missing_evidence)
+            )
+    if supplement_evidence.get("outboundMessageVerified") is True and (
+        supplement_evidence.get("conversationIdentityVerified") is not True
+        or supplement_evidence.get("editorClearedAfterSend") is not True
+    ):
+        errors.append(
+            f"events[{index}] outbound verification requires matching conversation identity and an empty editor"
+        )
+    if supplement != "verified" and supplement_evidence.get("outboundMessageVerified") is True:
+        errors.append(
+            f"events[{index}] cannot verify an outbound message while supplementStatus is {supplement}"
+        )
+    if (not supplement_required or greeting == "already_contacted") and any(
+        supplement_evidence.values()
+    ):
+        errors.append(
+            f"events[{index}] must not record supplemental-send evidence when no supplement is attempted"
+        )
     return errors, dict(event)
 
 
@@ -177,8 +215,8 @@ def evaluate(ledger: Any, limits: dict[str, Any]) -> tuple[dict[str, Any], int]:
     if not isinstance(ledger, dict):
         errors.append("ledger root must be an object")
         ledger = {}
-    if ledger.get("schemaVersion") != "1.0":
-        errors.append("schemaVersion must be 1.0")
+    if ledger.get("schemaVersion") != "1.1":
+        errors.append("schemaVersion must be 1.1")
     supplement_required = ledger.get("supplementRequired")
     if not isinstance(supplement_required, bool):
         errors.append("supplementRequired must be boolean")

@@ -32,11 +32,21 @@ REQUIRED_BROWSER_CHECKS = (
     "navigation",
     "semanticInspection",
     "input",
+    "trustedTextInput",
     "pointerInput",
     "dialogHandling",
     "userHandoff",
     "authenticatedSession",
 )
+REQUIRED_ONBOARDING_TASKS = (
+    "resume_profile",
+    "direction_scope",
+    "constraints_preferences",
+    "greeting_reporting",
+    "browser_final_review",
+)
+ALLOWED_ONBOARDING_STATUS = {"not_started", "in_progress", "blocked", "ready"}
+ALLOWED_TASK_STATUS = {"pending", "in_progress", "completed", "blocked"}
 
 
 def nonempty_strings(value: Any) -> bool:
@@ -65,6 +75,7 @@ def validate(config: dict, stage: str) -> tuple[list[str], list[str]]:
         errors.append("schemaVersion must be a string")
 
     candidate = config.get("candidate")
+    onboarding = config.get("onboarding")
     browser = config.get("browser")
     search = config.get("search")
     strategy = config.get("strategy")
@@ -73,6 +84,7 @@ def validate(config: dict, stage: str) -> tuple[list[str], list[str]]:
     outputs = config.get("outputs")
 
     for name, value in (
+        ("onboarding", onboarding),
         ("browser", browser),
         ("candidate", candidate),
         ("search", search),
@@ -86,6 +98,44 @@ def validate(config: dict, stage: str) -> tuple[list[str], list[str]]:
 
     if errors:
         return errors, warnings
+
+    onboarding_status = onboarding.get("status")
+    question_round = onboarding.get("questionRound")
+    question_round_limit = onboarding.get("questionRoundLimit")
+    tasks = onboarding.get("tasks")
+    if onboarding_status not in ALLOWED_ONBOARDING_STATUS:
+        errors.append("onboarding.status is unsupported")
+    if not is_int(question_round) or not 0 <= question_round <= 3:
+        errors.append("onboarding.questionRound must be an integer from 0 to 3")
+    if question_round_limit != 3:
+        errors.append("onboarding.questionRoundLimit must remain 3")
+    task_statuses: dict[str, str] = {}
+    if not isinstance(tasks, list):
+        errors.append("onboarding.tasks must be an array")
+    else:
+        for index, task in enumerate(tasks):
+            if not isinstance(task, dict):
+                errors.append(f"onboarding task {index} must be an object")
+                continue
+            task_id = str(task.get("id", "")).strip()
+            label = str(task.get("label", "")).strip()
+            task_status = task.get("status")
+            if not task_id or task_id in task_statuses:
+                errors.append(f"onboarding task {index} has a missing or duplicate id")
+            if not label:
+                errors.append(f"onboarding task {index} needs a label")
+            if task_status not in ALLOWED_TASK_STATUS:
+                errors.append(f"onboarding task {index} has unsupported status")
+            if task_id:
+                task_statuses[task_id] = str(task_status)
+        if tuple(task_statuses) != REQUIRED_ONBOARDING_TASKS:
+            errors.append("onboarding.tasks must use the required ordered task ids")
+        if sum(status == "in_progress" for status in task_statuses.values()) > 1:
+            errors.append("onboarding.tasks allows at most one in_progress task")
+    if onboarding_status == "ready" and any(
+        task_statuses.get(task_id) != "completed" for task_id in REQUIRED_ONBOARDING_TASKS
+    ):
+        errors.append("onboarding.status=ready requires every onboarding task completed")
 
     backend = browser.get("selectedBackend")
     browser_status = browser.get("status")
@@ -107,6 +157,8 @@ def validate(config: dict, stage: str) -> tuple[list[str], list[str]]:
 
     if stage == "onboarding" and browser_status not in {"ready", "simulation_only"}:
         errors.append("finish browser setup or explicitly select offline-simulation")
+    if stage == "onboarding" and onboarding_status != "ready":
+        errors.append("finish every onboarding Todo before final onboarding validation")
     if backend == "offline-simulation" and browser_status != "simulation_only":
         errors.append("offline-simulation requires browser.status=simulation_only")
     if browser_status == "ready":

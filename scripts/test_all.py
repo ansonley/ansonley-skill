@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the public validation entrypoints for every first-level Skill."""
+"""Run the public validation entrypoints for every Skill under skills/."""
 
 from __future__ import annotations
 
@@ -66,13 +66,14 @@ def main() -> int:
     args = parser.parse_args()
 
     root = Path(__file__).resolve().parent.parent
+    skills_root = root / "skills"
     skills = sorted(
         path
-        for path in root.iterdir()
+        for path in skills_root.iterdir()
         if path.is_dir() and not path.name.startswith(".") and (path / "SKILL.md").is_file()
-    )
+    ) if skills_root.is_dir() else []
     if not skills:
-        print(json.dumps({"ok": False, "error": "no first-level Skills found"}, indent=2))
+        print(json.dumps({"ok": False, "error": "no Skills found under skills/"}, indent=2))
         return 1
 
     python = str(Path(sys.executable).resolve())

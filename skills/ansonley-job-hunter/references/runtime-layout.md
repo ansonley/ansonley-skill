@@ -42,6 +42,12 @@ Store only resource locations and non-secret integration state in config. Keep p
 
 Browser configuration stores only the selected backend, capability booleans, verification scope, time and plain-language notes. Do not store browser profiles, exported auth state, cookie databases, passwords or OTPs in this workspace.
 
+## Upgrade an existing workspace
+
+After upgrading from a version without the guided onboarding TodoList, run `scripts/onboarding_progress.py --config <workspace>/config/config.json --apply`. It adds the generic five-task structure without changing candidate preferences. Review the inferred task statuses before marking any task complete.
+
+The trusted-input repair deliberately invalidates older live-browser readiness: re-run the controlled-contenteditable `trustedTextInput` probe before any live supplement. A `state/current-batch.json` using schema `1.0` cannot be resumed as schema `1.1`; preserve it as historical evidence, close that batch, and create a new batch only after separate live authorization. Never rewrite an active or historical batch to manufacture the new evidence booleans.
+
 ## Host-specific output rules
 
 If the agent host requires a project sandbox or artifact directory, use that directory and record it in `state/manifest.json`. If no compliant path can be inferred, ask the user once. Do not fall back to a developer-specific home directory or knowledge vault.

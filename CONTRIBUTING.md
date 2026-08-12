@@ -10,20 +10,20 @@
 
 ## 新增 Skill
 
-每个 Skill 使用一个一级目录：
+每个 Skill 使用标准 `skills/<skill-name>/` 目录：
 
 ```text
-skill-name/
-├── SKILL.md
-├── README.md
-├── agents/
-├── assets/
-├── references/
-├── scripts/
-└── tests/
+skills/
+└── skill-name/
+    ├── SKILL.md
+    ├── agents/
+    ├── assets/
+    ├── references/
+    ├── scripts/
+    └── tests/
 ```
 
-只有实际需要的目录才应创建。`SKILL.md` 的 YAML frontmatter 只包含：
+只有实际需要的目录才应创建。安装、贡献和版本说明写在仓库根目录，不要在 Skill 目录中增加 `README.md`、安装指南或 changelog。`SKILL.md` 的 YAML frontmatter 只包含：
 
 ```yaml
 ---
@@ -50,7 +50,7 @@ Skill 名称使用小写字母、数字和连字符，目录名必须与 `name` 
 python3 scripts/test_all.py --isolated
 ```
 
-如果修改了某个 Skill，还要运行其 README 中列出的定点测试。真实第三方环境无法自动验证时，在 PR 中写明未验证边界和人工验收步骤。
+如果修改了某个 Skill，还要运行其 `SKILL.md` 或 `references/testing.md` 中列出的定点测试。真实第三方环境无法自动验证时，在 PR 中写明未验证边界和人工验收步骤。
 
 ## Pull request
 

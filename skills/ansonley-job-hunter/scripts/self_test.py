@@ -56,7 +56,6 @@ def main() -> int:
 
         config_path = workspace / "config/config.json"
         config = json.loads(config_path.read_text(encoding="utf-8"))
-        config["onboarding"]["status"] = "strategy_draft"
         config["candidate"]["capabilities"] = ["AI product discovery", "cross-functional leadership"]
         config["candidate"]["targetRoles"] = ["AI Product Lead"]
         config["candidate"]["preferredIndustries"] = ["software"]
@@ -71,6 +70,38 @@ def main() -> int:
             "content": "Portfolio: https://example.com/portfolio",
         }
         write_json(config_path, config)
+
+        initial_progress = json.loads(
+            run(
+                [
+                    python,
+                    str(scripts / "onboarding_progress.py"),
+                    "--config",
+                    str(config_path),
+                ]
+            ).stdout
+        )
+        assert initial_progress["onboarding"]["status"] == "not_started"
+        assert "配置进度 0/5" in initial_progress["markdown"]
+        round_one_progress = json.loads(
+            run(
+                [
+                    python,
+                    str(scripts / "onboarding_progress.py"),
+                    "--config",
+                    str(config_path),
+                    "--set",
+                    "resume_profile=completed",
+                    "--set",
+                    "direction_scope=in_progress",
+                    "--round",
+                    "1",
+                    "--apply",
+                ]
+            ).stdout
+        )
+        assert round_one_progress["onboarding"]["status"] == "in_progress"
+        assert "问题进度：第 1/3 轮" in round_one_progress["markdown"]
 
         detection = run(
             [
@@ -123,6 +154,32 @@ def main() -> int:
         )
         offline_config = json.loads(config_path.read_text(encoding="utf-8"))
         assert offline_config["browser"]["status"] == "simulation_only"
+
+        completed_progress = json.loads(
+            run(
+                [
+                    python,
+                    str(scripts / "onboarding_progress.py"),
+                    "--config",
+                    str(config_path),
+                    "--set",
+                    "resume_profile=completed",
+                    "--set",
+                    "direction_scope=completed",
+                    "--set",
+                    "constraints_preferences=completed",
+                    "--set",
+                    "greeting_reporting=completed",
+                    "--set",
+                    "browser_final_review=completed",
+                    "--round",
+                    "3",
+                    "--apply",
+                ]
+            ).stdout
+        )
+        assert completed_progress["onboarding"]["status"] == "ready"
+        assert "配置进度 5/5" in completed_progress["markdown"]
 
         run(
             [
@@ -373,6 +430,7 @@ def main() -> int:
         )
         browser_ready = json.loads(config_path.read_text(encoding="utf-8"))
         assert browser_ready["browser"]["status"] == "ready"
+        assert browser_ready["browser"]["checks"]["trustedTextInput"] is True
         run(
             [
                 python,
@@ -383,6 +441,28 @@ def main() -> int:
                 "live",
             ]
         )
+
+        untrusted_input_path = test_root / "untrusted-input-config.json"
+        untrusted_input = json.loads(config_path.read_text(encoding="utf-8"))
+        untrusted_input["browser"]["checks"]["trustedTextInput"] = False
+        write_json(untrusted_input_path, untrusted_input)
+        run_expect_fail(
+            [
+                python,
+                str(scripts / "validate_config.py"),
+                "--config",
+                str(untrusted_input_path),
+                "--stage",
+                "live",
+            ]
+        )
+
+        fixture = (skill_root / "tests/fixtures/browser-capability.html").read_text(
+            encoding="utf-8"
+        )
+        assert 'contenteditable="true"' in fixture
+        assert "event.isTrusted" in fixture
+        assert "编辑器已清空且出站消息已回显" in fixture
 
         unsafe_config_path = test_root / "unsafe-config.json"
         unsafe_config = json.loads(config_path.read_text(encoding="utf-8"))
@@ -409,6 +489,10 @@ def main() -> int:
             "needsManualRepair": False,
             "isSupplementFlowCanary": True,
             "messagePageEntered": True,
+            "trustedTextInputUsed": True,
+            "conversationIdentityVerified": True,
+            "editorClearedAfterSend": True,
+            "outboundMessageVerified": True,
             "reason": "Synthetic verified message evidence",
         }
         partial_event = {
@@ -421,11 +505,15 @@ def main() -> int:
             "needsManualRepair": True,
             "isSupplementFlowCanary": False,
             "messagePageEntered": True,
+            "trustedTextInputUsed": True,
+            "conversationIdentityVerified": True,
+            "editorClearedAfterSend": False,
+            "outboundMessageVerified": False,
             "reason": "Synthetic supplemental send timeout",
         }
 
         complete_ledger = {
-            "schemaVersion": "1.0",
+            "schemaVersion": "1.1",
             "supplementRequired": True,
             "resumePoint": {"nextJobIndex": 1},
             "events": [complete_event],
@@ -445,6 +533,22 @@ def main() -> int:
         complete_decision = json.loads(complete_guard.stdout)
         assert complete_decision["decision"] == "continue"
         assert complete_decision["counts"]["complete"] == 1
+        false_positive_ledger = json.loads(json.dumps(complete_ledger))
+        false_positive_ledger["events"][0]["editorClearedAfterSend"] = False
+        false_positive_path = test_root / "batch-false-send-evidence.json"
+        write_json(false_positive_path, false_positive_ledger)
+        false_positive = run_expect_code(
+            [
+                python,
+                str(scripts / "evaluate_batch_guard.py"),
+                "--input",
+                str(false_positive_path),
+                "--config",
+                str(config_path),
+            ],
+            1,
+        )
+        assert json.loads(false_positive.stdout)["stopReasons"] == ["data_contract_invalid"]
         unsafe_guard = run_expect_code(
             [
                 python,
@@ -511,10 +615,14 @@ def main() -> int:
             "needsManualRepair": False,
             "isSupplementFlowCanary": False,
             "messagePageEntered": False,
+            "trustedTextInputUsed": False,
+            "conversationIdentityVerified": False,
+            "editorClearedAfterSend": False,
+            "outboundMessageVerified": False,
             "reason": "Synthetic automatic greeting evidence",
         }
         simple_greeting_ledger = {
-            "schemaVersion": "1.0",
+            "schemaVersion": "1.1",
             "supplementRequired": False,
             "resumePoint": {"nextJobIndex": 1},
             "events": [simple_greeting_event],
@@ -758,7 +866,7 @@ def main() -> int:
         run([python, str(scripts / "validate_skill_structure.py")])
         run([python, str(scripts / "privacy_scan.py"), str(skill_root)])
 
-    print(json.dumps({"ok": True, "tests": 40}, ensure_ascii=False))
+    print(json.dumps({"ok": True, "tests": 48}, ensure_ascii=False))
     return 0
 
 

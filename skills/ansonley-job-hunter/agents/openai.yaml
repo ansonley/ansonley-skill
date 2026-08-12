@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ansonley Job Hunter"
+  short_description: "Guided and safety-gated BOSS job searches"
+  default_prompt: "Use $ansonley-job-hunter to guide me through a visible setup checklist, group the remaining questions, and prepare a safe job search."

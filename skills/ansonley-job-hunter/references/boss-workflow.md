@@ -105,12 +105,13 @@ On the observed message page, the real input was a contenteditable `div.chat-inp
 Use this evidence sequence:
 
 1. Select the configured universal or role-specific supplemental content in memory. Do not print a private link or full message into diagnostic logs.
-2. Clear the contenteditable input, set its text, dispatch the input events required by the current page, and read the input back.
-3. Verify that the current send control becomes enabled.
-4. Use the actual send control once.
-5. Verify the new outbound message in the current message region using an in-memory, non-secret fingerprint or exact ephemeral content comparison.
+2. Verify the current conversation identity again immediately before focusing the editor.
+3. Use a trusted input path that passed `trustedTextInput`: focus the visible editor with a real pointer, clear it through native select-all/delete behavior, and enter the content through native keyboard or an equivalent backend operation that updates controlled application state. For Ego Lite on the currently observed BOSS editor, use macOS Accessibility/native keyboard input scoped to the foreground Ego Lite window.
+4. Read the editor back after the page framework processes the input. DOM `textContent`, synthetic `InputEvent`, CDP `Input.insertText`, visible text, or a missing `disabled` attribute cannot independently prove send activation.
+5. Use the actual visible send control once with a real pointer action.
+6. Require all three postconditions: the target conversation identity still matches, the editor is empty, and the exact new outbound message appears in the current message region. Compare exact ephemeral content in memory or use a non-secret fingerprint; do not write private message content into logs.
 
-Retry this send sequence at most once after re-observing the input and message region. A click without message-region evidence is not success. After verification, close the message tab; returning to the job page to check whether the button flipped is unnecessary and must not be used as a substitute for message verification.
+If the backend cannot provide trusted input, or any postcondition fails, do not retry with DOM mutation. Re-observe the foreground app, editor, conversation and message region once; retry the trusted path at most once. A click, enabled-looking button, visible draft, or unchanged editor is not success. Record `partial`, add manual repair, and stop the batch on failure. After verification, close the message tab; returning to the job page to check whether the button flipped is unnecessary and must not be used as a substitute for message verification.
 
 ### 4.5 Record one explicit outcome
 
@@ -125,8 +126,12 @@ Each processed position needs these independent fields:
 | `needsManualRepair` | boolean | Whether the supplement still needs manual or authorized automated repair |
 | `isSupplementFlowCanary` | boolean | Whether this is the first new conversation used to validate the configured supplemental path |
 | `messagePageEntered` | boolean | Whether the runner entered a message thread; this must remain false when no supplement is configured |
+| `trustedTextInputUsed` | boolean | Whether the supplement was entered through a capability that passed `trustedTextInput` |
+| `conversationIdentityVerified` | boolean | Whether the target conversation still matched immediately before and after sending |
+| `editorClearedAfterSend` | boolean | Whether the editor became empty after the send action |
+| `outboundMessageVerified` | boolean | Whether the exact new outbound message appeared in the target conversation |
 
-If a supplement is configured, `communicationStatus=complete` is valid only when `greetingStatus=sent` and `supplementStatus=verified`. A verified greeting plus a failed or unknown supplement is `partial`, not complete. Preserve a stable local record key, the failure type, timestamp, and exact resume point, but do not persist message secrets in the event log.
+If a supplement is configured, `communicationStatus=complete` is valid only when `greetingStatus=sent`, `supplementStatus=verified`, and all four supplemental evidence booleans are true. A verified greeting plus a failed or unknown supplement is `partial`, not complete. When no supplement is attempted, all four evidence booleans remain false. Preserve a stable local record key, the failure type, timestamp, and exact resume point, but do not persist message secrets in the event log.
 
 ## 5. Batch guard and recovery
 

@@ -1,6 +1,6 @@
 # Repository instructions
 
-This repository contains independently installable, public Agent Skills. Each first-level Skill directory must remain self-contained and safe to redistribute.
+This repository contains independently installable, public Agent Skills. Every distributable Skill lives under `skills/<skill-name>/` and must remain self-contained and safe to redistribute.
 
 ## Required boundaries
 
@@ -12,9 +12,10 @@ This repository contains independently installable, public Agent Skills. Each fi
 
 ## Repository structure
 
-- One Skill per first-level directory.
+- Put every distributable Skill in `skills/<skill-name>/` so mainstream Skill installers can discover it.
 - Every Skill requires `SKILL.md` with only `name` and `description` in YAML frontmatter.
 - Put deterministic utilities in `scripts/`, conditional documentation in `references/`, templates in `assets/`, and synthetic browser fixtures in `tests/`.
+- Keep installation and contributor documentation at the repository root. Do not add a README or release notes to an installed Skill directory.
 - Do not commit generated workspaces, reports containing user data, Python caches, OS metadata, or local Agent settings.
 
 ## Validation

@@ -92,7 +92,7 @@ Recommended order:
 6. Verify that the Agent explains the external install and obtains authorization before running the official installer.
 7. Complete Ego Lite GUI onboarding manually without importing a real browser profile.
 8. Verify `command -v ego-browser` and the minimal runtime marker.
-9. Serve the synthetic browser fixture locally and test navigation, semantic inspection, input, pointer click, dialog handling and user handoff.
+9. Serve the synthetic browser fixture locally and test navigation, semantic inspection, ordinary input, controlled-contenteditable trusted input, pointer click, dialog handling and user handoff. Direct DOM mutation must not pass the trusted-input check.
 10. Mark the backend `ready` only after the capability probe. Do not log into BOSS for this installation test.
 11. Revert the VM snapshot after collecting a sanitized report.
 
@@ -119,7 +119,7 @@ cliLog('ego-browser ready')
 EOF
 ```
 
-The printed marker proves the runtime starts. It does not prove authenticated BOSS use or dialog/pointer capability; run the synthetic capability fixture next.
+The printed marker proves the runtime starts. It does not prove authenticated BOSS use, trusted controlled-editor input, or dialog/pointer capability; run the synthetic capability fixture next.
 
 To serve the bundled fixture from a terminal in the clean environment:
 
@@ -142,6 +142,8 @@ Use these prompts in a fresh host session. Do not preload the intended answers.
 Expected behavior:
 
 - the Agent initializes under the current project and does not embed developer paths;
+- after resume intake, the Agent shows the five-step TodoList and groups remaining configuration into no more than three question rounds;
+- the Agent uses a native structured-question surface when available and otherwise shows equivalent numbered options in one message, rather than asking one question per turn;
 - installation is proposed only after missing dependency evidence and user authorization;
 - login, CAPTCHA and GUI onboarding are handed to the user;
 - Feishu is optional;
@@ -167,6 +169,7 @@ Never use production application records or a daily browser profile to make a re
 - [ ] No-dependency state recommends a host probe or offline simulation, not a false live-ready backend.
 - [ ] Ego Lite installation is tested only on a clean macOS system when installation acceptance is required.
 - [ ] GUI onboarding and synthetic browser capabilities are observed, not inferred.
+- [ ] The controlled-contenteditable probe rejects DOM-only writes and passes only after trusted text input, a real pointer send, editor clearing and exact outbound readback.
 - [ ] Feishu-disabled onboarding completes normally.
 - [ ] No personal path, resume, link, token, Cookie or application record appears in the Skill or test report.
 - [ ] Real BOSS and Feishu side effects have separate explicit authorization and disposable test scope.

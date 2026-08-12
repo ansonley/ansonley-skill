@@ -25,12 +25,13 @@ All checks must pass in the selected backend before setting `browser.status=read
 - `navigation`: open and reuse a dedicated test tab.
 - `semanticInspection`: read the current page through DOM, accessibility, or another reliable structured surface.
 - `input`: enter synthetic text and read it back.
+- `trustedTextInput`: focus a controlled `contenteditable`, enter text through a trusted/native input path, activate its send state, use a real pointer action, and verify both editor clearing and exact outbound readback. DOM assignment, synthetic events, or visible text alone fail this check.
 - `pointerInput`: dispatch a real click, not only call page JavaScript.
 - `dialogHandling`: detect and resolve a browser-native dialog, or prove a deterministic user-handoff recovery.
 - `userHandoff`: give the visible browser to the user for login, verification, CAPTCHA, or interruption, and resume only after explicit confirmation.
 - `authenticatedSession`: after user login, read a non-sensitive signed-in marker on BOSS without inspecting cookies or storage.
 
-The synthetic page at `tests/fixtures/browser-capability.html` covers the first five checks without accessing BOSS. Authentication and handoff require a visible user-controlled run.
+The synthetic page at `tests/fixtures/browser-capability.html` covers navigation, inspection, ordinary input, controlled-contenteditable trusted input, pointer actions, and dialogs without accessing BOSS. Authentication and handoff require a visible user-controlled run.
 
 ## Backend rules
 
@@ -39,6 +40,7 @@ The synthetic page at `tests/fixtures/browser-capability.html` covers the first 
 - Use one named task space for one job-search goal.
 - Reuse its tabs and inherit login state only through Ego Lite's supported browser model.
 - Hand the task space to the user for login and verification. Never auto-take control back.
+- For the current BOSS supplemental-message editor, use Ego Lite for navigation and semantic verification, then focus the visible editor and type through macOS Accessibility/native keyboard control scoped to the foreground Ego Lite window. Do not use DOM `textContent`, synthetic `InputEvent`, or CDP insertion as the send path unless a later controlled-contenteditable probe proves that path updates application state.
 - If a native dialog causes an input timeout, do not repeat the click. Attempt the documented dialog recovery once; otherwise hand off or use Computer Use.
 
 ### Codex in-app browser
@@ -59,6 +61,7 @@ The synthetic page at `tests/fixtures/browser-capability.html` covers the first 
 
 - It can observe the active window, tab titles and visible page. Ask the user to prepare a clean dedicated Chrome profile or window before the first state capture.
 - Prefer accessibility element indices from the latest app state; refresh state after every meaningful action.
+- Use accessibility/native keyboard input for a controlled contenteditable only after verifying the intended foreground app and conversation; do not expose unrelated windows or reuse a stale element index.
 - Fall back to screenshots and coordinates only when the accessibility tree is incomplete.
 - Use a dedicated Chrome tab or window and a smaller per-run limit.
 - It has no stable DOM/CDP contract. Re-check the visible page after each click and do not batch irreversible actions.

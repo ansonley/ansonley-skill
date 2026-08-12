@@ -47,10 +47,10 @@ def main() -> int:
         errors.append("SKILL.md must stay below 500 lines")
 
     required_files = (
-        "README.md",
         "references/browser-backends.md",
         "scripts/detect_browser_backends.py",
         "scripts/configure_browser_backend.py",
+        "scripts/onboarding_progress.py",
         "scripts/evaluate_batch_guard.py",
         "scripts/build_lark_summary.py",
         "scripts/check_prerequisites.py",
@@ -63,6 +63,8 @@ def main() -> int:
     for relative in required_files:
         if not (root / relative).is_file():
             errors.append(f"missing required file: {relative}")
+    if (root / "README.md").exists():
+        errors.append("installation documentation belongs at repository root, not in the Skill")
 
     for relative in LINK_PATTERN.findall(content):
         if not (root / relative).is_file():
