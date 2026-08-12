@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ansonley Job Hunter Browser Capability Test</title>
+  </head>
+  <body>
+    <main>
+      <h1>浏览器能力隔离测试</h1>
+      <p id="description">此页面只使用合成数据，不连接 BOSS，也不产生外部写入。</p>
+      <label for="candidate-note">合成输入</label>
+      <input id="candidate-note" name="candidate-note" placeholder="输入 synthetic-check">
+      <button id="apply" type="button">应用合成输入</button>
+      <button id="dialog" type="button">测试对话框</button>
+      <p id="status" role="status">等待操作</p>
+    </main>
+    <script>
+      document.querySelector('#apply').addEventListener('click', () => {
+        const value = document.querySelector('#candidate-note').value;
+        document.querySelector('#status').textContent = `已应用：${value}`;
+      });
+      document.querySelector('#dialog').addEventListener('click', () => {
+        const accepted = window.confirm('确认这是隔离测试？');
+        document.querySelector('#status').textContent = accepted ? '对话框：已确认' : '对话框：已取消';
+      });
+    </script>
+  </body>
+</html>

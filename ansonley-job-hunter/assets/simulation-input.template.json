@@ -1,0 +1,13 @@
+{
+  "mode": "simulation",
+  "runId": "replace-with-run-id",
+  "strategyVersion": 1,
+  "scope": {
+    "keywords": [],
+    "cities": [],
+    "perRunLimit": 20
+  },
+  "communicationActions": [],
+  "externalWrites": [],
+  "jobs": []
+}

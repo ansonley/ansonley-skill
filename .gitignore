@@ -1,0 +1,37 @@
+# macOS and editors
+.DS_Store
+**/.DS_Store
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Local Agent state
+.claude/settings.local.json
+.codex/
+.workbuddy/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+credentials.*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Runtime output
+*-workspace/
+**/*-workspace/
+isolated-smoke-report.json
+*.log
+*.tmp

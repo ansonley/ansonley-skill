@@ -1,0 +1,111 @@
+{
+  "schemaVersion": "1.2",
+  "onboarding": {
+    "status": "not_started",
+    "completedAt": ""
+  },
+  "browser": {
+    "selectedBackend": "auto",
+    "status": "not_configured",
+    "verificationScope": "none",
+    "checkedAt": "",
+    "checks": {
+      "navigation": false,
+      "semanticInspection": false,
+      "input": false,
+      "pointerInput": false,
+      "dialogHandling": false,
+      "userHandoff": false,
+      "authenticatedSession": false
+    },
+    "notes": []
+  },
+  "candidate": {
+    "profileSource": {
+      "type": "interview",
+      "path": ""
+    },
+    "capabilities": [],
+    "targetRoles": [],
+    "adjacentRoles": [],
+    "preferredIndustries": [],
+    "excludedIndustries": [],
+    "hardConstraints": {
+      "cities": [],
+      "remotePreference": "unspecified",
+      "relocation": "unspecified",
+      "minimumMonthlySalaryK": null,
+      "minimumAnnualSalaryWan": null,
+      "seniority": [],
+      "employmentTypes": []
+    }
+  },
+  "search": {
+    "keywords": [],
+    "cityOrder": [],
+    "cityCodes": {},
+    "pagesPerQuery": [1, 2],
+    "candidateTarget": [30, 100]
+  },
+  "strategy": {
+    "version": 1,
+    "status": "draft",
+    "hardExclusions": [],
+    "softPreferences": [],
+    "exceptions": [],
+    "requiredInformation": [
+      "title",
+      "company",
+      "jobDescription"
+    ],
+    "sameCompanyDailyLimit": 3
+  },
+  "greeting": {
+    "bossDefaultMessageReady": null,
+    "bossDefaultMessageSummary": "",
+    "supplementalMessage": {
+      "enabled": false,
+      "content": ""
+    },
+    "roleSpecificMessages": {
+      "enabled": false,
+      "rules": []
+    }
+  },
+  "execution": {
+    "confirmBeforeLiveRun": true,
+    "perRunLimit": 20,
+    "intervalSeconds": [3, 5],
+    "platformDailyLimit": null,
+    "stopAfterInitialGreeting": true,
+    "batchGuard": {
+      "enabled": true,
+      "maxConsecutiveSameFailures": 3,
+      "maxFailureRate": 0.3,
+      "minFailuresForRate": 2,
+      "minProcessedForRate": 3,
+      "maxRetriesPerPosition": 1,
+      "stopOnCriticalInvariantFailure": true,
+      "requireSupplementVerification": true,
+      "requireSupplementFlowCanary": true
+    }
+  },
+  "outputs": {
+    "localRecords": true,
+    "chatSummary": true,
+    "feishu": {
+      "enabled": false,
+      "mode": "disabled",
+      "baseUrl": "",
+      "connectionStatus": "not_configured",
+      "tables": {},
+      "recordIdentity": "stable_local_key",
+      "metrics": {
+        "rateScale": "ratio_0_1",
+        "zeroDenominator": "null",
+        "roundDigits": 4,
+        "readbackRequired": true
+      }
+    }
+  }
+}

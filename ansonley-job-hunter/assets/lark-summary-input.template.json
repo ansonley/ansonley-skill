@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "1.0",
+  "periodType": "day",
+  "periodKey": "YYYY-MM-DD",
+  "summaryKey": "day-YYYY-MM-DD",
+  "sourceMode": "recomputed_from_details",
+  "counts": {
+    "contacted": 0,
+    "read": 0,
+    "effectiveReply": 0,
+    "resumeRequestedOrAccepted": 0
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "feedbackId": "replace-with-unique-id",
+  "confirmed": false,
+  "baseStrategyVersion": 1,
+  "examples": [
+    {
+      "jobId": "synthetic-example-id",
+      "label": "mismatch",
+      "reasonCodes": [
+        "industry"
+      ],
+      "note": "Replace this synthetic example with user feedback."
+    }
+  ],
+  "changes": {
+    "hardExclusionsAdd": [],
+    "hardExclusionsRemove": [],
+    "softPreferencesAdd": [],
+    "softPreferencesRemove": [],
+    "exceptionsAdd": [],
+    "exceptionsRemove": [],
+    "requiredInformationAdd": [],
+    "requiredInformationRemove": [],
+    "searchKeywordsAdd": [],
+    "searchKeywordsRemove": []
+  },
+  "impactPreview": {
+    "reviewed": false,
+    "newlyBlocked": [],
+    "acceptedJobsAffected": [],
+    "ambiguousJobs": []
+  }
+}
